@@ -1,0 +1,27 @@
+# For localstack/kiro-powers: fail if the LocalStack power drifts from localstack/skills.
+# Copy to .github/workflows/localstack-power-sync.yml together with build.py and POWER.template.md
+# (placed under localstack/_build/).
+name: localstack power sync
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: localstack/skills
+          path: .skills
+          persist-credentials: false
+      - name: Check the power is generated from the current skills
+        run: python3 localstack/_build/build.py --skills .skills/skills --out localstack --check
